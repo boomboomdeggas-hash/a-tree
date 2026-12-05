@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday + Merry Christmas (3D)</title>
+<style>
+  :root { --face:#c0c0c0; --hi:#fff; --lo:#808080; --dk:#000; --bar:38px; }
+  html, body { height:100%; margin:0; overflow:hidden; background:#0a0f0a; font:12px Tahoma, "MS Sans Serif", Arial, sans-serif; }
+  canvas { position:fixed; left:0; top:0; width:100vw; height:calc(100% - var(--bar)); cursor:grab; touch-action:none; }
+  canvas:active { cursor:grabbing; }
+  .bar { position:fixed; left:0; right:0; bottom:0; height:var(--bar); background:var(--face); border-top:1px solid var(--hi);
+    display:flex; gap:6px; align-items:center; padding:0 6px; overflow-x:auto; white-space:nowrap; color:#000; }
+  .btn { font:inherit; background:var(--face); border:0; padding:5px 12px; cursor:pointer; color:#000;
+    box-shadow: inset -1px -1px var(--dk), inset 1px 1px var(--hi), inset -2px -2px var(--lo), inset 2px 2px var(--face); }
+  .btn:active { box-shadow: inset 1px 1px var(--dk), inset -1px -1px var(--hi), inset 2px 2px var(--lo); padding:6px 11px 4px 13px; }
+  .btn:focus-visible { outline:1px dotted #000; outline-offset:-5px; }
+  .hint { margin-left:auto; padding:3px 8px; box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--hi); }
+  @media (max-width:980px) { .hint { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D ASCII Christmas tree"></canvas>
+<div class="bar">
+  <button class="btn" id="bBoom"><b>BOOM!</b></button>
+  <button class="btn" id="bSpin"></button>
+  <button class="btn" id="bLights"></button>
+  <button class="btn" id="bSnow"></button>
+  <button class="btn" id="bTheme"></button>
+  <button class="btn" id="bCake">Candles</button>
+  <button class="btn" id="bName">Set name</button>
+  <button class="btn" id="bSound"></button>
+  <button class="btn" id="bIn">Zoom +</button>
+  <button class="btn" id="bOut">Zoom -</button>
+  <button class="btn" id="bClear">Clear ornaments</button>
+  <button class="btn" id="bCopy">Copy ASCII</button>
+  <span class="hint">Drag: rotate. Wheel: zoom. Click tree: ornament. Click sky: firework. Click the candles to blow them out!</span>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const themes = [
+  { n:'Terminal', bg:'#0a0f0a', greens:['#2f8f3a','#3fae4a','#256f2e'], orn:['#e05252','#e8c547','#52b5e0','#e07ac0','#f0f0f0'], snow:'#d8e8d8', star:'#ffe35a', trunk:'#8a5a2b', text:'#9bd49b' },
+  { n:'Amber CRT', bg:'#140a00', greens:['#c8821a','#e09a2a','#a86a10'], orn:['#ffd27a','#ff9a3a','#fff0c0','#ff6a2a','#ffe9a8'], snow:'#ffe0a8', star:'#fff2b0', trunk:'#7a4a1a', text:'#e0a040' },
+  { n:'Win95 teal', bg:'#008080', greens:['#0a5a2a','#146a34','#064a20'], orn:['#ff6f59','#ffd23f','#6a3d9a','#f4a6c0','#ffffff'], snow:'#ffffff', star:'#ffd23f', trunk:'#5a3a1a', text:'#ffffff' },
+  { n:'Midnight', bg:'#0b0b2b', greens:['#2a7a6a','#3a9a80','#1f6a5a'], orn:['#ff6f59','#ffd23f','#f4a6c0','#8ab8ff','#fff6dc'], snow:'#dfe6ff', star:'#fff6dc', trunk:'#7a5230', text:'#8a9ad8' }
+];
+const lightModes = ['blink', 'chase', 'steady', 'off'];
+let ti = 0, T = themes[0], lightMode = reduce ? 'steady' : 'chase', snowOn = !reduce, lit = true, spin = !reduce, NAME =
